@@ -1,0 +1,12 @@
+{
+  "name": "PacketPath — CCNA Study Room",
+  "short_name": "PacketPath",
+  "description": "Visual offline-friendly CCNA 200-301 v2.0 course notes.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101015",
+  "theme_color": "#111116",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
