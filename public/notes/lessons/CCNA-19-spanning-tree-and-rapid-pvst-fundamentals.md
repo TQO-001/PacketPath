@@ -1,40 +1,92 @@
-# Lesson 19 — Spanning Tree and Rapid PVST+ Fundamentals
+# CCNA 200-301 v2.0 — Lesson 19: Spanning Tree and Rapid PVST+ Fundamentals
 
-> **Course:** CCNA 200-301 v2.0  
-> **Phase:** Switching and Network Access  
-> **Exam domain:** Switching and Network Access  
-> **Weight:** 25%  
-> **Level:** Beginner-first  
-> **Tags:** STP, root bridge, root port, designated port, rapid PVST+
-
-## Where this fits
+> **Lesson 19** · Beginner · Switching and Network Access  
+> **Learning approach:** Practical learning, from beginner to exam-ready.
 
 Redundant Layer 2 links can create loops. Spanning Tree keeps redundancy while preventing a forwarding loop.
+
+Let's break this down properly before we start entering commands.
 
 ## Today's learning objectives
 
 By the end of this lesson, you should be able to:
 
-- Explain the purpose of Spanning Tree and Rapid PVST+ Fundamentals in plain language.
-- Describe the core behaviour: A Layer 2 loop can cause broadcast storms, duplicate frames and MAC table instability. Spanning Tree elects a root bridge using the lowest bridge ID (priority plus MAC address). Each non-root switch selects a root port toward the root….
-- Interpret the worked example and identify how you would verify the expected result.
-- Complete the guided lab and troubleshoot at least one failure safely.
+1. Explain why Spanning Tree and Rapid PVST+ Fundamentals matters and describe its main role.
+2. Describe the main concepts and how they fit into a network.
+3. Follow the worked example and explain what is happening.
+4. Identify the commands or evidence used to verify the expected result.
+5. Complete the practical lab and investigate a basic fault.
 
-## 1. Understand the concept
+---
+
+---
+
+## 1. Understanding Spanning Tree and Rapid PVST+ Fundamentals
 
 A Layer 2 loop can cause broadcast storms, duplicate frames and MAC table instability. Spanning Tree elects a root bridge using the lowest bridge ID (priority plus MAC address). Each non-root switch selects a root port toward the root. Each segment has a designated port that forwards toward that segment; redundant paths can be placed into a non-forwarding/discarding role. Rapid PVST+ runs a spanning-tree instance per VLAN with faster convergence behaviour than classic STP. Know root bridge, root port, designated port and alternate port roles.
 
-## 2. Visualise it
+![Spanning tree port roles](../diagrams/stp-roles.svg)
 
-![Spanning Tree and Rapid PVST+ Fundamentals diagram](../diagrams/stpfabric.svg)
+*Three switches in a triangle: root bridge, root ports, designated ports and one blocked alternate port.*
 
-*Read the diagram from left to right. Explain what each device or stage is doing before moving to the commands.*
-
-## 3. Worked example
+## 2. Let's work through an example
 
 In a triangle of three switches, STP elects one root bridge and selects the best forwarding paths. One redundant link is not used for normal data forwarding, but it remains available if the active path fails.
 
-## 4. Cisco CLI / useful commands
+## 3. Why Layer 2 loops are a problem
+
+Ethernet frames do not have a Layer 2 TTL like IP packets. If redundant switch links create a loop, broadcasts and unknown unicasts can circulate repeatedly. This can cause broadcast storms, duplicate frames and MAC table instability.
+
+We want physical redundancy, but we do not want every redundant path forwarding at the same time. Spanning Tree Protocol provides a loop-free logical topology by placing certain redundant ports into a non-forwarding role/state.
+
+## 4. Rapid PVST+
+
+Rapid PVST+ is Cisco's per-VLAN implementation of rapid spanning tree. Each VLAN has its own spanning-tree instance and can have a different root bridge and forwarding topology.
+
+The root bridge is elected using the lowest Bridge ID. The Bridge ID includes a priority/system ID extension and a MAC address. If priorities tie, the lower MAC address wins. A lower configured priority is preferred.
+
+![stpfabric](../diagrams/stpfabric.svg)
+
+**
+
+## 5. Important port roles
+
+- **Root bridge:** The reference switch for that VLAN's spanning-tree topology.
+- **Root port:** On each non-root switch, the port with the best path toward the root bridge.
+- **Designated port:** The forwarding port selected for a network segment.
+- **Alternate port:** A backup path toward the root; it is not forwarding user traffic while alternate.
+
+Rapid STP uses states commonly described as discarding, learning and forwarding. Discarding combines older STP blocking/listening behaviour.
+
+## 6. Root bridge selection and verification
+
+In a lab, you can influence the root bridge using:
+
+```text
+spanning-tree vlan 10 root primary
+spanning-tree vlan 10 root secondary
+```
+
+Or explicitly set a priority (must be an allowed value for the platform):
+
+```text
+spanning-tree vlan 10 priority 4096
+```
+
+Verification:
+
+```text
+show spanning-tree
+show spanning-tree vlan 10
+show spanning-tree root
+show spanning-tree interface gigabitEthernet 1/0/1 detail
+```
+
+## 7. Troubleshooting
+
+Check the root bridge, port roles, port states, VLAN, path cost and received BPDUs. If a port is blocking/discarding, that may be correct protection rather than a fault. Avoid removing redundant links or disabling STP just to make a port forward.
+
+## 8. Cisco CLI / useful commands
 
 ```text
 show spanning-tree
@@ -43,39 +95,73 @@ show spanning-tree summary
 show spanning-tree root
 ```
 
-**Command discipline:** Know whether a command is operational (`show`), configuration-changing, or disruptive. Verify the platform and interface names before entering commands. Use Packet Tracer, a local lab or explicitly authorised equipment.
+**A quick reminder:** Read the command before running it. Some commands only display information; others change a device. Practise configuration commands in Packet Tracer, an isolated lab or equipment you have explicit permission to change.
 
-## 5. Hands-on lab
+## 9. Practical Lab 19 — Spanning Tree and Rapid PVST+ Fundamentals
+
+Now let's put the idea into practice.
 
 Build a triangle of three switches in Packet Tracer. Observe the root bridge and port roles. Change bridge priority in the lab and observe root election changes.
 
-## 6. Troubleshooting
+### Extended lab
+
+Build three switches in a triangle with redundant links. Create VLAN 10 on all switches. Observe the STP root and which link is not forwarding. Change the root priority on a lab switch and observe the topology change. Connect a lab switch to a PortFast/BPDU Guard edge port and observe the protective response. Restore the lab configuration.
+
+## 10. What can go wrong?
 
 Unexpected root bridge: check priority and bridge ID. Blocked port: understand whether it is a normal loop-prevention result. Repeated topology changes: inspect edge connections, link stability and STP events.
 
-Use this sequence whenever possible: **symptom → scope → evidence → hypothesis → safe test → correction → verification**.
+When troubleshooting, don't jump straight to changing settings. First identify the symptom, work out how many devices are affected, collect evidence, form a hypothesis and test it safely. Then verify whether the problem is actually resolved.
 
-## 7. Python networking connection
+## 11. Knowledge check — Lesson 19
 
-Python can compare saved `show spanning-tree` snapshots and alert when the root bridge changes unexpectedly. No automated topology change is needed.
+Try answering these before opening the explanations. The point is to test whether you can explain the idea, not whether you can recognise a sentence you just read.
 
-Keep Python as the companion track. The networking concept comes first; the script should reinforce it, not hide the reasoning.
+### Question 1
 
-## 8. Knowledge check
+What problem does STP prevent?
 
-Answer before revealing the explanation.
+<details><summary>Reveal answer and explanation</summary>
 
-**1. What is the main purpose of Spanning Tree and Rapid PVST+ Fundamentals?**
+Layer 2 loops and their effects.
 
-<details><summary>Reveal answer</summary>
+</details>
+
+### Question 2
+
+How is the root bridge elected?
+
+<details><summary>Reveal answer and explanation</summary>
+
+Lowest Bridge ID; priority first, then MAC address if needed.
+
+</details>
+
+### Question 3
+
+What is a root port?
+
+<details><summary>Reveal answer and explanation</summary>
+
+The best path from a non-root switch toward the root bridge.
+
+</details>
+
+### Question 4
+
+What is the main purpose of Spanning Tree and Rapid PVST+ Fundamentals?
+
+<details><summary>Reveal answer and explanation</summary>
 
 Explain why STP exists and identify root bridge, root port and designated/alternate port roles in Rapid PVST+.
 
 </details>
 
-**2. Which commands or configuration evidence help you verify Spanning Tree and Rapid PVST+ Fundamentals?**
+### Question 5
 
-<details><summary>Reveal answer</summary>
+Which commands or configuration evidence help you verify Spanning Tree and Rapid PVST+ Fundamentals?
+
+<details><summary>Reveal answer and explanation</summary>
 
 Use these in the lesson lab:
 
@@ -88,53 +174,55 @@ show spanning-tree root
 
 </details>
 
-**3. A fault occurs while working with Spanning Tree and Rapid PVST+ Fundamentals. What should you investigate first?**
+### Question 6
 
-<details><summary>Reveal answer</summary>
+A fault occurs while working with Spanning Tree and Rapid PVST+ Fundamentals. What should you investigate first?
+
+<details><summary>Reveal answer and explanation</summary>
 
 Unexpected root bridge: check priority and bridge ID. Blocked port: understand whether it is a normal loop-prevention result. Repeated topology changes: inspect edge connections, link stability and STP events.
 
 </details>
 
-## 9. Recommended video
+## 12. Your internship challenge
+
+The next time you have an opportunity to observe an approved network diagram or read-only device output, look for one real example of **Spanning Tree and Rapid PVST+ Fundamentals**.
+
+Write down what you expected to see, what the available evidence actually shows, and which read-only command or diagram detail helped you understand it. Do not make production or OT configuration changes as part of this exercise.
+
+## Python networking connection
+
+Python can compare saved `show spanning-tree` snapshots and alert when the root bridge changes unexpectedly. No automated topology change is needed.
+
+## Recommended video
 
 **Jeremy’s IT Lab — Spanning Tree Protocol / Rapid STP**  
-[Open the recommended video/search](<https://www.youtube.com/results?search_query=Rapid+PVST+spanning+tree+root+bridge+ports+CCNA>)
+[Watch or find the recommended lesson](<https://www.youtube.com/results?search_query=Rapid+PVST+spanning+tree+root+bridge+ports+CCNA>)
 
-The video is supplementary. Follow this lesson and Cisco's v2.0 blueprint as the source of truth. Some free CCNA playlists were created for earlier blueprint versions; use overlapping explanations for fundamentals and return here for v2.0-specific objectives.
+Watch this after the lesson. Pause when the instructor demonstrates an important step and try to explain what should happen before continuing.
 
-## 10. YouTube teaching script
+## YouTube teaching script
 
-[INTRO — camera on]
+Redundant switch links are useful, but connecting switches in a loop can create a Layer 2 disaster. Ethernet frames can circle indefinitely, broadcasts can multiply, and the MAC table can become unstable.
 
-Welcome back to my CCNA study path. Today we are learning **Spanning Tree and Rapid PVST+ Fundamentals**.
+Spanning Tree prevents this by building a loop-free logical topology. Rapid PVST+ runs a spanning-tree instance per VLAN. Switches elect a root bridge, then select root, designated and alternate port roles.
 
-Redundant Layer 2 links can create loops. Spanning Tree keeps redundancy while preventing a forwarding loop.
+PortFast is for edge ports connected to endpoints. BPDU Guard protects those ports if a BPDU appears. Root Guard and Loop Guard protect other parts of the topology in different ways.
 
-The core idea is this: A Layer 2 loop can cause broadcast storms, duplicate frames and MAC table instability. Spanning Tree elects a root bridge using the lowest bridge ID (priority plus MAC address). Each non-root switch selects a root port toward the root. Each segment has a designated port that forwards toward that segment; redundant paths can be placed into a non-forwarding/discarding role. Rapid PVST+ runs a spanning-tree instance per VLAN with faster convergence behaviour than classic STP. Know root bridge, root port, designated port and alternate port roles.
+Use `show spanning-tree` to see the root, roles and states. A port that is not forwarding may be doing exactly what it was designed to do. Don't disable STP to fix a topology you haven't understood. Next: EtherChannel and LACP.
 
-[DEMO — show the diagram and worked example]
+## Before you move on
 
-Let's make that practical. In a triangle of three switches, STP elects one root bridge and selects the best forwarding paths. One redundant link is not used for normal data forwarding, but it remains available if the active path fails.
-
-For the lab, I'll follow this exercise: Build a triangle of three switches in Packet Tracer. Observe the root bridge and port roles. Change bridge priority in the lab and observe root election changes. If something fails, I'll gather evidence before making changes: Unexpected root bridge: check priority and bridge ID. Blocked port: understand whether it is a normal loop-prevention result. Repeated topology changes: inspect edge connections, link stability and STP events.
-
-The goal is not to memorise one command and hope for the best. I need to understand what the network should do, what output would prove it, and what a fault would look like.
-
-[RECAP — camera on]
-
-Explain why STP exists and identify root bridge, root port and designated/alternate port roles in Rapid PVST+. If I can explain that in my own words and demonstrate it in a safe lab, I am ready to move on. If not, I revise the weak part instead of pretending the lesson magically entered my brain.
-
-
-## 11. Before you move on
-
-- [ ] I can explain this without reading the lesson.
-- [ ] I completed the lab or explained why my simulator does not support it.
-- [ ] I can identify the key command/output for verification.
+- [ ] I can explain the main idea without reading the lesson.
+- [ ] I can interpret the worked example.
+- [ ] I completed the practical lab in a simulator or authorised environment.
+- [ ] I know which evidence or commands help verify the result.
 - [ ] I answered the knowledge check and understand any mistakes.
 
 **Competency rule:** Reading the lesson is not the same as mastering it. Mark this topic *Competent* only when you can explain it, apply it and troubleshoot a basic fault.
 
+**Next lesson:** Continue to the next topic in the learning path when you can demonstrate the objectives above.
+
 ---
 
-*PacketPath — CCNA Study Room. Original learning notes for personal study; align final exam preparation with Cisco's official exam topics.*
+*CCNA 200-301 v2.0 · Lesson 19 · Practical learning, from beginner to exam-ready.*

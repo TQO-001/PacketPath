@@ -37,6 +37,18 @@
   },
   {
     "id": 4,
+    "title": "IPv6 Addressing and Prefix Sizing",
+    "phase": "Foundations",
+    "domain": "Network Infrastructure and Connectivity",
+    "weight": "25%",
+    "tags": "IPv6, addressing, prefix, global unicast, link-local",
+    "video": "Jeremy’s IT Lab — IPv6 Addressing",
+    "video_url": "https://www.youtube.com/results?search_query=IPv6+addressing+and+EUI-64+CCNA",
+    "focus": "Explain 128-bit length, /64, link-local versus global unicast, and the purpose of modified EUI-64.",
+    "file": "CCNA-04-ipv6-addressing-and-prefix-sizing.md"
+  },
+  {
+    "id": 5,
     "title": "Ethernet, MAC Addresses and ARP",
     "phase": "Foundations",
     "domain": "Network Infrastructure and Connectivity",
@@ -45,19 +57,7 @@
     "video": "Jeremy’s IT Lab — Ethernet LAN Switching",
     "video_url": "https://www.youtube.com/results?search_query=Ethernet+and+ARP+explained+for+CCNA",
     "focus": "Know which address a switch uses, what ARP resolves, and why a remote host’s MAC is not used end-to-end.",
-    "file": "CCNA-04-ethernet-mac-addresses-and-arp.md"
-  },
-  {
-    "id": 5,
-    "title": "IPv6 Addressing and Prefix Sizing",
-    "phase": "Foundations",
-    "domain": "Network Infrastructure and Connectivity",
-    "weight": "25%",
-    "tags": "IPv6, unicast, prefix, EUI-64, link-local",
-    "video": "Jeremy’s IT Lab — IPv6 Addressing",
-    "video_url": "https://www.youtube.com/results?search_query=IPv6+addressing+and+EUI-64+CCNA",
-    "focus": "Explain 128-bit length, `/64`, link-local versus global unicast, and the purpose of modified EUI-64.",
-    "file": "CCNA-05-ipv6-addressing-and-prefix-sizing.md"
+    "file": "CCNA-05-ethernet-mac-addresses-and-arp.md"
   },
   {
     "id": 6,

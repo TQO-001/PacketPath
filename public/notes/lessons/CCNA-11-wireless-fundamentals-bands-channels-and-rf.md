@@ -1,40 +1,72 @@
-# Lesson 11 — Wireless Fundamentals: Bands, Channels and RF
+# CCNA 200-301 v2.0 — Lesson 11: Wireless Fundamentals: Bands, Channels and RF
 
-> **Course:** CCNA 200-301 v2.0  
-> **Phase:** Network Infrastructure  
-> **Exam domain:** Network Infrastructure and Connectivity  
-> **Weight:** 25%  
-> **Level:** Beginner-first  
-> **Tags:** wireless bands, channels, RF, interference, coverage
-
-## Where this fits
+> **Lesson 11** · Beginner · Network Infrastructure  
+> **Learning approach:** Practical learning, from beginner to exam-ready.
 
 Wi-Fi is radio communication. A good wireless design balances channel use, coverage, interference and security.
+
+Let's break this down properly before we start entering commands.
 
 ## Today's learning objectives
 
 By the end of this lesson, you should be able to:
 
-- Explain the purpose of Wireless Fundamentals: Bands, Channels and RF in plain language.
-- Describe the core behaviour: The 2.4 GHz band often offers longer range but has fewer non-overlapping channel choices and more sources of interference. 5 GHz usually offers more channels and capacity but shorter propagation through obstacles; 6 GHz is available with….
-- Interpret the worked example and identify how you would verify the expected result.
-- Complete the guided lab and troubleshoot at least one failure safely.
+1. Explain why Wireless Fundamentals: Bands, Channels and RF matters and describe its main role.
+2. Describe the main concepts and how they fit into a network.
+3. Follow the worked example and explain what is happening.
+4. Identify the commands or evidence used to verify the expected result.
+5. Complete the practical lab and investigate a basic fault.
 
-## 1. Understand the concept
+---
+
+---
+
+## 1. Understanding Wireless Fundamentals: Bands, Channels and RF
 
 The 2.4 GHz band often offers longer range but has fewer non-overlapping channel choices and more sources of interference. 5 GHz usually offers more channels and capacity but shorter propagation through obstacles; 6 GHz is available with Wi-Fi 6E/7 equipment and regulatory support. Channel width affects capacity and interference exposure. RF behaviour is affected by distance, walls, materials, reflections, attenuation and competing transmitters. A high transmit power is not automatically better: clients must also transmit back to the AP.
 
-## 2. Visualise it
+![Wi-Fi channels](../diagrams/wifi-channels.svg)
 
-![Wireless Fundamentals: Bands, Channels and RF diagram](../diagrams/network-map.svg)
+*2.4 GHz non-overlapping channels 1, 6 and 11; 5 GHz has many.*
 
-*Read the diagram from left to right. Explain what each device or stage is doing before moving to the commands.*
-
-## 3. Worked example
+## 2. Let's work through an example
 
 Two nearby APs using overlapping channels can interfere. A client may show strong signal but still perform poorly because of contention, interference, roaming or backhaul problems.
 
-## 4. Cisco CLI / useful commands
+## 3. Wireless fundamentals
+
+Wi-Fi uses radio frequency (RF) to carry data between clients and access points. Common bands include 2.4 GHz, 5 GHz and 6 GHz (availability depends on country, device and regulatory domain).
+
+| Band | General characteristics |
+|---|---|
+| 2.4 GHz | Longer reach in many environments, fewer non-overlapping channels, more interference and congestion |
+| 5 GHz | More channel options and often higher capacity; range/penetration varies |
+| 6 GHz | Additional spectrum for supported Wi-Fi generations and devices; shorter effective range can occur and regulatory support varies |
+
+A channel is a portion of radio spectrum. Nearby access points using overlapping channels can interfere. Channel width, power, building materials, distance, client capability and neighbouring RF devices all affect performance.
+
+![Wireless access point](../diagrams/ap-bridge.svg)
+
+*A wireless AP bridges Wi-Fi clients into the wired switch.*
+
+## 4. RF characteristics and interference
+
+Important ideas:
+
+- **Attenuation:** signal strength decreases over distance and through materials.
+- **Interference:** other transmitters or electrical devices can disrupt reception.
+- **Channel overlap:** nearby transmitters use overlapping spectrum.
+- **Co-channel contention:** devices share the same channel and must coordinate access.
+- **Signal-to-noise ratio (SNR):** relationship between desired signal and background noise.
+- **Roaming:** client moves between access points; client decisions and WLAN design affect the experience.
+
+Don't assume “more transmit power” is always better. Excessive power can create asymmetric coverage and roaming problems.
+
+## 5. Wireless security
+
+Recognise WPA2 and WPA3, including personal/pre-shared key and enterprise authentication modes. Enterprise wireless commonly integrates with 802.1X and a RADIUS service. Avoid obsolete WEP and weak legacy settings. Use the organisation's approved SSID and security profile; do not experiment on a workplace WLAN.
+
+## 6. Cisco CLI / useful commands
 
 Wireless troubleshooting checklist
 - Confirm SSID and band
@@ -43,98 +75,105 @@ Wireless troubleshooting checklist
 - Verify security settings
 - Check AP uplink, VLAN and DHCP path
 
-**Command discipline:** Know whether a command is operational (`show`), configuration-changing, or disruptive. Verify the platform and interface names before entering commands. Use Packet Tracer, a local lab or explicitly authorised equipment.
+**A quick reminder:** Read the command before running it. Some commands only display information; others change a device. Practise configuration commands in Packet Tracer, an isolated lab or equipment you have explicit permission to change.
 
-## 5. Hands-on lab
+## 7. Practical Lab 11 — Wireless Fundamentals: Bands, Channels and RF
+
+Now let's put the idea into practice.
 
 Use a home/lab AP or a simulator. Compare 2.4 GHz and 5 GHz characteristics and draw two adjacent AP cells with a sensible channel plan. Do not reconfigure workplace wireless without approval.
 
-## 6. Troubleshooting
+## 8. What can go wrong?
 
 Weak signal suggests coverage or attenuation; high retries or latency may suggest interference or congestion; association failures may indicate security mismatch; connected-without-IP may indicate VLAN or DHCP issues.
 
-Use this sequence whenever possible: **symptom → scope → evidence → hypothesis → safe test → correction → verification**.
+When troubleshooting, don't jump straight to changing settings. First identify the symptom, work out how many devices are affected, collect evidence, form a hypothesis and test it safely. Then verify whether the problem is actually resolved.
 
-## 7. Python networking connection
+## 9. Knowledge check — Lesson 11
+
+Try answering these before opening the explanations. The point is to test whether you can explain the idea, not whether you can recognise a sentence you just read.
+
+### Question 1
+
+Name three common Wi-Fi bands.
+
+<details><summary>Reveal answer and explanation</summary>
+
+2.4 GHz, 5 GHz and 6 GHz.
+
+</details>
+
+### Question 2
+
+What is attenuation?
+
+<details><summary>Reveal answer and explanation</summary>
+
+Reduction in signal strength as it travels or passes through materials.
+
+</details>
+
+### Question 3
+
+What is the purpose of an SSID?
+
+<details><summary>Reveal answer and explanation</summary>
+
+Identifies a wireless network/service name.
+
+</details>
+
+### Question 4
+
+Name a modern wireless security family.
+
+<details><summary>Reveal answer and explanation</summary>
+
+WPA2 or WPA3.
+
+</details>
+
+## 10. Your internship challenge
+
+The next time you have an opportunity to observe an approved network diagram or read-only device output, look for one real example of **Wireless Fundamentals: Bands, Channels and RF**.
+
+Write down what you expected to see, what the available evidence actually shows, and which read-only command or diagram detail helped you understand it. Do not make production or OT configuration changes as part of this exercise.
+
+## Python networking connection
 
 Python can analyse exported wireless survey data, but do not collect personal device data. Start with a manually prepared sample CSV and calculate channel counts.
 
-Keep Python as the companion track. The networking concept comes first; the script should reinforce it, not hide the reasoning.
-
-## 8. Knowledge check
-
-Answer before revealing the explanation.
-
-**1. What is the main purpose of Wireless Fundamentals: Bands, Channels and RF?**
-
-<details><summary>Reveal answer</summary>
-
-Explain band/channel trade-offs, common RF factors, interference and basic wireless security considerations.
-
-</details>
-
-**2. Which commands or configuration evidence help you verify Wireless Fundamentals: Bands, Channels and RF?**
-
-<details><summary>Reveal answer</summary>
-
-Use these in the lesson lab:
-
-Wireless troubleshooting checklist
-- Confirm SSID and band
-- Check signal strength and channel utilisation
-- Check channel overlap and channel width
-- Verify security settings
-- Check AP uplink, VLAN and DHCP path
-
-</details>
-
-**3. A fault occurs while working with Wireless Fundamentals: Bands, Channels and RF. What should you investigate first?**
-
-<details><summary>Reveal answer</summary>
-
-Weak signal suggests coverage or attenuation; high retries or latency may suggest interference or congestion; association failures may indicate security mismatch; connected-without-IP may indicate VLAN or DHCP issues.
-
-</details>
-
-## 9. Recommended video
+## Recommended video
 
 **Jeremy’s IT Lab — Wireless / CCNA wireless fundamentals**  
-[Open the recommended video/search](<https://www.youtube.com/results?search_query=CCNA+wireless+principles+bands+channels+RF+interference>)
+[Watch or find the recommended lesson](<https://www.youtube.com/results?search_query=CCNA+wireless+principles+bands+channels+RF+interference>)
 
-The video is supplementary. Follow this lesson and Cisco's v2.0 blueprint as the source of truth. Some free CCNA playlists were created for earlier blueprint versions; use overlapping explanations for fundamentals and return here for v2.0-specific objectives.
+Watch this after the lesson. Pause when the instructor demonstrates an important step and try to explain what should happen before continuing.
 
-## 10. YouTube teaching script
+## YouTube teaching script
 
-[INTRO — camera on]
+Wireless networking is still networking; the cable is simply replaced by radio. Wi-Fi commonly uses 2.4, 5 and 6 GHz bands. Each has different capacity, range and interference characteristics.
 
-Welcome back to my CCNA study path. Today we are learning **Wireless Fundamentals: Bands, Channels and RF**.
+Performance depends on channel selection, channel width, signal strength, noise, building materials and client behaviour. WPA2 and WPA3 are the security families to recognise, while enterprise networks may use 802.1X and RADIUS.
 
-Wi-Fi is radio communication. A good wireless design balances channel use, coverage, interference and security.
+When a client cannot connect, don't randomly reinstall drivers. Check association, IP address, gateway, route, reachability and DNS one step at a time. Windows, macOS and Linux have different commands, but the troubleshooting logic is the same.
 
-The core idea is this: The 2.4 GHz band often offers longer range but has fewer non-overlapping channel choices and more sources of interference. 5 GHz usually offers more channels and capacity but shorter propagation through obstacles; 6 GHz is available with Wi-Fi 6E/7 equipment and regulatory support. Channel width affects capacity and interference exposure. RF behaviour is affected by distance, walls, materials, reflections, attenuation and competing transmitters. A high transmit power is not automatically better: clients must also transmit back to the AP.
+Also remember virtualisation. A hypervisor runs VMs with virtual network adapters, while containers share the host OS kernel. Virtual switches and VLAN settings can affect connectivity too.
 
-[DEMO — show the diagram and worked example]
+Next, we'll look at network operations: monitoring, logs, automation and using AI responsibly.
 
-Let's make that practical. Two nearby APs using overlapping channels can interfere. A client may show strong signal but still perform poorly because of contention, interference, roaming or backhaul problems.
+## Before you move on
 
-For the lab, I'll follow this exercise: Use a home/lab AP or a simulator. Compare 2.4 GHz and 5 GHz characteristics and draw two adjacent AP cells with a sensible channel plan. Do not reconfigure workplace wireless without approval. If something fails, I'll gather evidence before making changes: Weak signal suggests coverage or attenuation; high retries or latency may suggest interference or congestion; association failures may indicate security mismatch; connected-without-IP may indicate VLAN or DHCP issues.
-
-The goal is not to memorise one command and hope for the best. I need to understand what the network should do, what output would prove it, and what a fault would look like.
-
-[RECAP — camera on]
-
-Explain band/channel trade-offs, common RF factors, interference and basic wireless security considerations. If I can explain that in my own words and demonstrate it in a safe lab, I am ready to move on. If not, I revise the weak part instead of pretending the lesson magically entered my brain.
-
-
-## 11. Before you move on
-
-- [ ] I can explain this without reading the lesson.
-- [ ] I completed the lab or explained why my simulator does not support it.
-- [ ] I can identify the key command/output for verification.
+- [ ] I can explain the main idea without reading the lesson.
+- [ ] I can interpret the worked example.
+- [ ] I completed the practical lab in a simulator or authorised environment.
+- [ ] I know which evidence or commands help verify the result.
 - [ ] I answered the knowledge check and understand any mistakes.
 
 **Competency rule:** Reading the lesson is not the same as mastering it. Mark this topic *Competent* only when you can explain it, apply it and troubleshoot a basic fault.
 
+**Next lesson:** Continue to the next topic in the learning path when you can demonstrate the objectives above.
+
 ---
 
-*PacketPath — CCNA Study Room. Original learning notes for personal study; align final exam preparation with Cisco's official exam topics.*
+*CCNA 200-301 v2.0 · Lesson 11 · Practical learning, from beginner to exam-ready.*

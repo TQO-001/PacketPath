@@ -1,40 +1,90 @@
-# Lesson 32 — Layer 2 Security I: Port Security and DHCP Snooping
+# CCNA 200-301 v2.0 — Lesson 32: Layer 2 Security I: Port Security and DHCP Snooping
 
-> **Course:** CCNA 200-301 v2.0  
-> **Phase:** Network Services and Security  
-> **Exam domain:** Network Services and Security  
-> **Weight:** 20%  
-> **Level:** Beginner-first  
-> **Tags:** port security, sticky MAC, DHCP snooping, trusted ports
-
-## Where this fits
+> **Lesson 32** · Beginner · Network Services and Security  
+> **Learning approach:** Practical learning, from beginner to exam-ready.
 
 Layer 2 security features protect access ports and DHCP services against common local-network abuse and misconfiguration.
+
+Let's break this down properly before we start entering commands.
 
 ## Today's learning objectives
 
 By the end of this lesson, you should be able to:
 
-- Explain the purpose of Layer 2 Security I: Port Security and DHCP Snooping in plain language.
-- Describe the core behaviour: Port security limits which source MAC addresses may use a switchport. It can use static MAC addresses or sticky learning and has violation actions such as protect, restrict or shutdown (platform dependent). DHCP snooping filters DHCP….
-- Interpret the worked example and identify how you would verify the expected result.
-- Complete the guided lab and troubleshoot at least one failure safely.
+1. Explain why Layer 2 Security I: Port Security and DHCP Snooping matters and describe its main role.
+2. Describe the main concepts and how they fit into a network.
+3. Follow the worked example and explain what is happening.
+4. Identify the commands or evidence used to verify the expected result.
+5. Complete the practical lab and investigate a basic fault.
 
-## 1. Understand the concept
+---
+
+---
+
+## 1. Understanding Layer 2 Security I: Port Security and DHCP Snooping
 
 Port security limits which source MAC addresses may use a switchport. It can use static MAC addresses or sticky learning and has violation actions such as protect, restrict or shutdown (platform dependent). DHCP snooping filters DHCP messages on untrusted ports and builds a binding table; trusted uplinks are treated differently from untrusted edge ports. A wrong trust boundary can block valid DHCP or allow rogue server responses. These controls require accurate topology knowledge.
 
-## 2. Visualise it
+![Port security and DHCP snooping](../diagrams/port-security.svg)
 
-![Layer 2 Security I: Port Security and DHCP Snooping diagram](../diagrams/acl-flow.svg)
+*Trusted uplink; untrusted access ports with max MAC limit.*
 
-*Read the diagram from left to right. Explain what each device or stage is doing before moving to the commands.*
-
-## 3. Worked example
+## 2. Let's work through an example
 
 A rogue DHCP server connected to an edge port should not be allowed to send Offer/Acknowledge messages to clients. DHCP snooping marks user-facing ports untrusted and only authorised paths trusted.
 
-## 4. Cisco CLI / useful commands
+## 3. Why Layer 2 security matters
+
+The access layer connects endpoints to the network. If an endpoint or unauthorised device can manipulate local network control traffic, it may disrupt connectivity or impersonate another device. Layer 2 protections reduce specific risks, but they must be designed and monitored. No single feature makes a network secure by itself.
+
+## 4. Port security
+
+Port security limits which source MAC addresses are permitted on a switch port. Depending on platform, it can use static entries, sticky learning or a maximum number of learned addresses. Violation behaviour may restrict, protect or shut down a port.
+
+Lab example:
+
+```text
+interface gigabitEthernet 1/0/5
+ switchport mode access
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security mac-address sticky
+```
+
+Sticky learning stores observed MAC addresses in the running configuration; save the configuration only if that is part of the approved lab exercise. Exact support and defaults vary.
+
+Verification:
+
+```text
+show port-security
+show port-security interface gigabitEthernet 1/0/5
+show mac address-table
+```
+
+![Port security violation modes](../diagrams/port-security-violation.svg)
+
+*What protect, restrict and shutdown do when a violation occurs.*
+
+## 5. DHCP snooping
+
+DHCP snooping helps protect against unauthorised DHCP servers. It classifies switch ports as trusted or untrusted. DHCP server messages are normally accepted only from trusted ports; client-facing ports are commonly untrusted. The switch can build a binding table containing IP-to-MAC, VLAN and port information.
+
+Conceptual lab configuration:
+
+```text
+ip dhcp snooping
+ip dhcp snooping vlan 10
+interface gigabitEthernet 1/0/24
+ ip dhcp snooping trust
+```
+
+Only mark the actual authorised DHCP-server-facing/uplink path as trusted according to the design. Trusting the wrong port can defeat the protection.
+
+## 6. Operational thinking
+
+Before enabling a Layer 2 security feature, identify which port is connected to which device, whether the endpoint uses DHCP or static addressing, whether the link is an uplink or edge port, and what the expected behaviour is. Keep a rollback plan and monitor logs and counters.
+
+## 7. Cisco CLI / useful commands
 
 ```text
 show port-security
@@ -44,99 +94,116 @@ show ip dhcp snooping binding
 show logging
 ```
 
-**Command discipline:** Know whether a command is operational (`show`), configuration-changing, or disruptive. Verify the platform and interface names before entering commands. Use Packet Tracer, a local lab or explicitly authorised equipment.
+**A quick reminder:** Read the command before running it. Some commands only display information; others change a device. Practise configuration commands in Packet Tracer, an isolated lab or equipment you have explicit permission to change.
 
-## 5. Hands-on lab
+## 8. Practical Lab 32 — Layer 2 Security I: Port Security and DHCP Snooping
+
+Now let's put the idea into practice.
 
 Use a lab with one client, one legitimate DHCP server and a simulated rogue server. Configure DHCP snooping and inspect the binding table. Separately configure a port-security MAC limit on one lab edge port.
 
-## 6. Troubleshooting
+### Extended lab
+
+In a simulator or isolated managed switch:
+
+1. Configure port security on an endpoint port and verify learned MACs.
+2. Enable DHCP snooping for a lab VLAN and designate only the lab DHCP-server-facing port as trusted.
+3. Inspect the binding table.
+4. Study DAI's relationship to the binding table.
+5. Review a sample storm-control configuration and discuss its threshold behaviour.
+6. Identify which lab ports should be protected by RA Guard.
+
+Do not deliberately spoof addresses or create disruptive traffic on a real network. Use simulated events and approved test devices.
+
+## 9. What can go wrong?
 
 A client cannot obtain a lease after snooping is enabled: verify the trusted server/uplink path, VLAN scope and snooping configuration. A port is secure-shutdown: identify the violation and offending MAC before recovery.
 
-Use this sequence whenever possible: **symptom → scope → evidence → hypothesis → safe test → correction → verification**.
+When troubleshooting, don't jump straight to changing settings. First identify the symptom, work out how many devices are affected, collect evidence, form a hypothesis and test it safely. Then verify whether the problem is actually resolved.
 
-## 7. Python networking connection
+## 10. Knowledge check — Lesson 32
+
+Try answering these before opening the explanations. The point is to test whether you can explain the idea, not whether you can recognise a sentence you just read.
+
+### Question 1
+
+What does port security limit?
+
+<details><summary>Reveal answer and explanation</summary>
+
+The source MAC addresses permitted on a switch port.
+
+</details>
+
+### Question 2
+
+What is the purpose of DHCP snooping?
+
+<details><summary>Reveal answer and explanation</summary>
+
+Helps prevent unauthorised DHCP server messages.
+
+</details>
+
+### Question 3
+
+Which ports are usually untrusted in DHCP snooping?
+
+<details><summary>Reveal answer and explanation</summary>
+
+Client-facing access ports.
+
+</details>
+
+### Question 4
+
+What information can a DHCP snooping binding table contain?
+
+<details><summary>Reveal answer and explanation</summary>
+
+IP address, MAC address, VLAN and interface binding information.
+
+</details>
+
+## 11. Your internship challenge
+
+The next time you have an opportunity to observe an approved network diagram or read-only device output, look for one real example of **Layer 2 Security I: Port Security and DHCP Snooping**.
+
+Write down what you expected to see, what the available evidence actually shows, and which read-only command or diagram detail helped you understand it. Do not make production or OT configuration changes as part of this exercise.
+
+## Python networking connection
 
 Python can inspect saved port-security and DHCP-snooping outputs to produce a compliance report for a lab switch.
 
-Keep Python as the companion track. The networking concept comes first; the script should reinforce it, not hide the reasoning.
-
-## 8. Knowledge check
-
-Answer before revealing the explanation.
-
-**1. What is the main purpose of Layer 2 Security I: Port Security and DHCP Snooping?**
-
-<details><summary>Reveal answer</summary>
-
-Explain and verify port security and DHCP snooping in an isolated lab.
-
-</details>
-
-**2. Which commands or configuration evidence help you verify Layer 2 Security I: Port Security and DHCP Snooping?**
-
-<details><summary>Reveal answer</summary>
-
-Use these in the lesson lab:
-
-```text
-show port-security
-show port-security interface gigabitEthernet 1/0/10
-show ip dhcp snooping
-show ip dhcp snooping binding
-show logging
-```
-
-</details>
-
-**3. A fault occurs while working with Layer 2 Security I: Port Security and DHCP Snooping. What should you investigate first?**
-
-<details><summary>Reveal answer</summary>
-
-A client cannot obtain a lease after snooping is enabled: verify the trusted server/uplink path, VLAN scope and snooping configuration. A port is secure-shutdown: identify the violation and offending MAC before recovery.
-
-</details>
-
-## 9. Recommended video
+## Recommended video
 
 **Jeremy’s IT Lab — Port Security / DHCP Snooping**  
-[Open the recommended video/search](<https://www.youtube.com/results?search_query=Cisco+port+security+DHCP+snooping+CCNA>)
+[Watch or find the recommended lesson](<https://www.youtube.com/results?search_query=Cisco+port+security+DHCP+snooping+CCNA>)
 
-The video is supplementary. Follow this lesson and Cisco's v2.0 blueprint as the source of truth. Some free CCNA playlists were created for earlier blueprint versions; use overlapping explanations for fundamentals and return here for v2.0-specific objectives.
+Watch this after the lesson. Pause when the instructor demonstrates an important step and try to explain what should happen before continuing.
 
-## 10. YouTube teaching script
+## YouTube teaching script
 
-[INTRO — camera on]
+Layer 2 security focuses on protecting the access layer, where devices connect to switches.
 
-Welcome back to my CCNA study path. Today we are learning **Layer 2 Security I: Port Security and DHCP Snooping**.
+Port security limits which MAC addresses a port can learn. DHCP snooping helps prevent rogue DHCP servers by distinguishing trusted from untrusted ports. Dynamic ARP Inspection can validate ARP messages against binding information. Storm control limits excessive broadcast, multicast or unknown-unicast traffic. RA Guard controls IPv6 Router Advertisements on protected ports.
 
-Layer 2 security features protect access ports and DHCP services against common local-network abuse and misconfiguration.
+These features depend on a correct understanding of the topology. If you accidentally trust an endpoint port or apply a threshold that is too aggressive, you can create the outage you're trying to prevent.
 
-The core idea is this: Port security limits which source MAC addresses may use a switchport. It can use static MAC addresses or sticky learning and has violation actions such as protect, restrict or shutdown (platform dependent). DHCP snooping filters DHCP messages on untrusted ports and builds a binding table; trusted uplinks are treated differently from untrusted edge ports. A wrong trust boundary can block valid DHCP or allow rogue server responses. These controls require accurate topology knowledge.
+Always verify the port role, addressing method, dependencies and rollback plan. Next, we'll cover wireless networking, virtualisation and client troubleshooting.
 
-[DEMO — show the diagram and worked example]
+## Before you move on
 
-Let's make that practical. A rogue DHCP server connected to an edge port should not be allowed to send Offer/Acknowledge messages to clients. DHCP snooping marks user-facing ports untrusted and only authorised paths trusted.
-
-For the lab, I'll follow this exercise: Use a lab with one client, one legitimate DHCP server and a simulated rogue server. Configure DHCP snooping and inspect the binding table. Separately configure a port-security MAC limit on one lab edge port. If something fails, I'll gather evidence before making changes: A client cannot obtain a lease after snooping is enabled: verify the trusted server/uplink path, VLAN scope and snooping configuration. A port is secure-shutdown: identify the violation and offending MAC before recovery.
-
-The goal is not to memorise one command and hope for the best. I need to understand what the network should do, what output would prove it, and what a fault would look like.
-
-[RECAP — camera on]
-
-Explain and verify port security and DHCP snooping in an isolated lab. If I can explain that in my own words and demonstrate it in a safe lab, I am ready to move on. If not, I revise the weak part instead of pretending the lesson magically entered my brain.
-
-
-## 11. Before you move on
-
-- [ ] I can explain this without reading the lesson.
-- [ ] I completed the lab or explained why my simulator does not support it.
-- [ ] I can identify the key command/output for verification.
+- [ ] I can explain the main idea without reading the lesson.
+- [ ] I can interpret the worked example.
+- [ ] I completed the practical lab in a simulator or authorised environment.
+- [ ] I know which evidence or commands help verify the result.
 - [ ] I answered the knowledge check and understand any mistakes.
 
 **Competency rule:** Reading the lesson is not the same as mastering it. Mark this topic *Competent* only when you can explain it, apply it and troubleshoot a basic fault.
 
+**Next lesson:** Continue to the next topic in the learning path when you can demonstrate the objectives above.
+
 ---
 
-*PacketPath — CCNA Study Room. Original learning notes for personal study; align final exam preparation with Cisco's official exam topics.*
+*CCNA 200-301 v2.0 · Lesson 32 · Practical learning, from beginner to exam-ready.*

@@ -138,7 +138,7 @@ function Welcome({
         <button className="primary-button" type="button" onClick={onStart}>
           <BookOpen size={17} /> {completed.length ? 'Continue learning' : 'Start lesson 01'} <ArrowRight size={16} />
         </button>
-        <a className="quiet-link" href="/notes/CCNA_Full_Course.md" download><Download size={15} /> Full Markdown course</a>
+        <a className="quiet-link" href="/notes/INDEX.md" download><Download size={15} /> Course index</a>
         <a className="quiet-link" href="/notes/COURSE_PROGRESS.md" download><FileText size={15} /> Competency tracker</a>
       </div>
 
@@ -249,7 +249,7 @@ function Sidebar({
         <div className="sidebar-bottom">
           <div className="sidebar-progress"><div><span>Progress</span><strong>{completed.length}/{lessons.length}</strong></div><div className="mini-track"><span style={{ width: `${(completed.length / lessons.length) * 100}%` }} /></div></div>
           <a href="/notes/EXAM_BLUEPRINT_MAP.md" download><FileText size={14} /> Exam blueprint map</a>
-          <a href="/notes/CCNA_Full_Course.md" download><BookOpen size={14} /> Full Markdown course</a>
+          <a href="/notes/INDEX.md" download><BookOpen size={14} /> Course index</a>
           <a href="/notes/COURSE_PROGRESS.md" download><Download size={14} /> Offline tracker</a>
         </div>
       </aside>
